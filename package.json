@@ -28,7 +28,7 @@
   },
 
   "build": {
-    "appId": "com.sushibaka.firstapp",
+    "appId": "com.sushibaka.pixelwidget",
     "productName": "Pixel Widget",
 
     "directories": {
