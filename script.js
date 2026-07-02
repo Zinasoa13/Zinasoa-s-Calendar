@@ -16,16 +16,35 @@ class WidgetRouter {
         this.buttons = {
             calendar: document.getElementById('nav-btn-cal'),
             meteo:    document.getElementById('nav-btn-meteo'),
-            theme:    document.getElementById('nav-btn-theme')
+            theme:    document.getElementById('nav-btn-theme'),
+            profile:  document.getElementById('nav-btn-profile')
         };
 
         // View source paths (calendar is inline, others fetched)
         this.viewSources = {
             meteo: 'views/meteo.html',
-            theme: 'views/theme.html'
+            theme: 'views/theme.html',
+            profile: 'views/profile.html'
         };
 
         this.init();
+
+        // First-run setup flow
+        const name = localStorage.getItem('userName');
+        if (!name) {
+            const navBar = document.getElementById('nav-bar');
+            if (navBar) navBar.classList.add('nav-locked');
+
+            // Force button active states correctly on load
+            Object.keys(this.buttons).forEach(key => {
+                const btn = this.buttons[key];
+                if (btn) {
+                    btn.classList.toggle('active', key === 'profile');
+                }
+            });
+
+            this.navigateTo('profile');
+        }
     }
 
     init() {
@@ -121,10 +140,48 @@ class WidgetRouter {
                 });
             });
         } else if (pageKey === 'meteo') {
-            waitForElements(wrapper, ['#weather-region', '#weather-temp', '#weather-desc', '#weather-wind', '#weather-rain'])
+            waitForElements(wrapper, ['#weather-region', '#sun-rise', '#sun-set', '#hourly-list'])
                 .then(() => {
                     fetchRealtimeWeather(wrapper);
                 });
+        } else if (pageKey === 'profile') {
+            const input = wrapper.querySelector('#username-input');
+            const saveBtn = wrapper.querySelector('#save-profile-btn');
+            const feedback = wrapper.querySelector('#profile-save-feedback');
+
+            if (input) {
+                const savedName = localStorage.getItem('userName');
+                input.value = savedName || '';
+            }
+
+            if (saveBtn) {
+                saveBtn.addEventListener('click', async () => {
+                    const newName = input ? input.value.trim().toUpperCase() : '';
+                    if (!newName) return; // Name is required in first-run flow
+                    
+                    localStorage.setItem('userName', newName);
+                    updateHeaderName(newName);
+
+                    // Unlock navigation
+                    const navBar = document.getElementById('nav-bar');
+                    if (navBar) navBar.classList.remove('nav-locked');
+
+                    if (feedback) {
+                        feedback.classList.remove('hidden');
+                        saveBtn.style.transform = 'scale(0.95)';
+                        setTimeout(() => {
+                            saveBtn.style.transform = '';
+                        }, 100);
+                        
+                        setTimeout(() => {
+                            feedback.classList.add('hidden');
+                            this.navigateTo('calendar');
+                        }, 1500);
+                    } else {
+                        this.navigateTo('calendar');
+                    }
+                });
+            }
         }
     }
 
@@ -258,10 +315,22 @@ function renderCalendar(displayDate) {
 }
 
 
+function updateHeaderName(name) {
+    const headerTitleEl = document.querySelector('.header-title');
+    if (headerTitleEl) {
+        const displayName = (name || 'USER').trim().toUpperCase();
+        headerTitleEl.textContent = `${displayName}'S CALENDAR`;
+    }
+}
+
 // =============================================
 // 4. BOOTSTRAP
 // =============================================
 document.addEventListener('DOMContentLoaded', () => {
+    // Load initial header title name
+    const name = localStorage.getItem('userName');
+    updateHeaderName(name || 'USER');
+
     // Initial theme loading
     const savedTheme = localStorage.getItem('widget-theme') || 'pink';
     applyTheme(savedTheme);
@@ -297,12 +366,15 @@ document.addEventListener('DOMContentLoaded', () => {
 
 
 async function fetchRealtimeWeather(wrapper) {
+    // Get container and reset animation state
+    const container = wrapper ? wrapper.querySelector('.meteo-container') : null;
+    if (container) container.classList.remove('is-loaded');
+
     // 1. Get the elements inside the newly appended page wrapper
     const regionEl = wrapper ? wrapper.querySelector('#weather-region') : null;
-    const tempEl   = wrapper ? wrapper.querySelector('#weather-temp') : null;
-    const descEl   = wrapper ? wrapper.querySelector('#weather-desc') : null;
-    const windEl   = wrapper ? wrapper.querySelector('#weather-wind') : null;
-    const rainEl   = wrapper ? wrapper.querySelector('#weather-rain') : null;
+    const riseEl   = wrapper ? wrapper.querySelector('#sun-rise') : null;
+    const setEl    = wrapper ? wrapper.querySelector('#sun-set') : null;
+    const hourlyListEl = wrapper ? wrapper.querySelector('#hourly-list') : null;
 
     try {
         if (!navigator.geolocation) {
@@ -316,12 +388,14 @@ async function fetchRealtimeWeather(wrapper) {
                 const lat = position.coords.latitude;
                 const lon = position.coords.longitude;
 
-                // 3. Fetch weather from Open-Meteo
-                const weatherUrl = `https://api.open-meteo.com/v1/forecast?latitude=${lat}&longitude=${lon}&current=temperature_2m,relative_humidity_2m,apparent_temperature,precipitation,weather_code,wind_speed_10m&forecast_days=1`;
+                // 3. Fetch weather from Open-Meteo with daily (sunrise, sunset) and hourly (temp, weather code)
+                const weatherUrl = `https://api.open-meteo.com/v1/forecast?latitude=${lat}&longitude=${lon}&hourly=temperature_2m,weather_code&daily=sunrise,sunset&forecast_days=1&timezone=auto`;
                 const weatherRes = await fetch(weatherUrl);
                 if (!weatherRes.ok) throw new Error("Weather API request failed");
                 const weatherData = await weatherRes.json();
-                const current = weatherData?.current;
+                
+                const daily = weatherData?.daily;
+                const hourly = weatherData?.hourly;
 
                 // 4. Fetch human-readable city/region name from OpenStreetMap reverse geocoding
                 const geoUrl = `https://nominatim.openstreetmap.org/reverse?lat=${lat}&lon=${lon}&format=json`;
@@ -334,20 +408,43 @@ async function fetchRealtimeWeather(wrapper) {
                     }
                 }
 
-                // 5. Interpret the WMO Weather Code into your pixel-text descriptions
-                const weatherCodes = {
-                    0: "CLEAR SKY", 1: "MAINLY CLEAR", 2: "PARTLY CLOUDY", 3: "OVERCAST",
-                    45: "FOGGY", 51: "LIGHT DRIZZLE", 61: "LIGHT RAIN", 80: "RAIN SHOWERS"
-                };
-                const description = current ? (weatherCodes[current.weather_code] || "VARIABLE") : "VARIABLE";
-
-                // 6. Update the DOM elements with live data if indeed they exist
+                // Update region
                 if (regionEl) regionEl.textContent = regionName.toUpperCase();
-                if (current) {
-                    if (tempEl) tempEl.textContent = `${Math.round(current.temperature_2m)}°C`;
-                    if (descEl) descEl.textContent = description;
-                    if (windEl) windEl.textContent = `${Math.round(current.wind_speed_10m)} KPH`;
-                    if (rainEl) rainEl.textContent = `${current.precipitation > 0 ? 100 : 0}%`;
+
+                // 5. Update Sunrise/Sunset
+                if (daily && daily.sunrise && daily.sunset) {
+                    if (riseEl) riseEl.textContent = formatTimeISO(daily.sunrise[0]);
+                    if (setEl) setEl.textContent = formatTimeISO(daily.sunset[0]);
+                }
+
+                // 6. Update Hourly 24 hours listing
+                if (hourlyListEl) {
+                    hourlyListEl.innerHTML = '';
+                    if (hourly && hourly.time && hourly.temperature_2m && hourly.weather_code) {
+                        const count = Math.min(24, hourly.time.length);
+                        for (let i = 0; i < count; i++) {
+                            const timeStr = hourly.time[i];
+                            const tempVal = hourly.temperature_2m[i];
+                            const codeVal = hourly.weather_code[i];
+
+                            const formattedTime = formatTimeISO(timeStr);
+                            const weatherIcon = getWeatherIcon(codeVal);
+
+                            const card = document.createElement('div');
+                            card.classList.add('hourly-card');
+                            card.innerHTML = `
+                                <span class="hourly-time">${formattedTime}</span>
+                                <span class="hourly-icon-box">${weatherIcon}</span>
+                                <span class="hourly-temp">${Math.round(tempVal)}°C</span>
+                            `;
+                            hourlyListEl.appendChild(card);
+                        }
+                    }
+                }
+
+                // Trigger bouncy fade-and-slide entry animations
+                if (container) {
+                    container.classList.add('is-loaded');
                 }
 
             } catch (innerErr) {
@@ -362,4 +459,25 @@ async function fetchRealtimeWeather(wrapper) {
         if (regionEl) regionEl.textContent = "FETCH ERROR";
         console.error("Error fetch details:", err);
     }
+}
+
+function getWeatherIcon(code) {
+    if (code === 0) return '☀️'; // Clear sky
+    if (code >= 1 && code <= 3) return '⛅'; // Mainly clear, partly cloudy, overcast
+    if (code === 45 || code === 48) return '🌫️'; // Fog
+    if (code >= 51 && code <= 55) return '🌦️'; // Drizzle
+    if (code >= 61 && code <= 67) return '🌧️'; // Rain
+    if (code >= 71 && code <= 77) return '❄️'; // Snow
+    if (code >= 80 && code <= 82) return '🌧️'; // Rain showers
+    if (code >= 95 && code <= 99) return '⛈️'; // Thunderstorm
+    return '⛅'; // Default variable
+}
+
+function formatTimeISO(isoString) {
+    if (!isoString) return '--:--';
+    const index = isoString.indexOf('T');
+    if (index !== -1) {
+        return isoString.substring(index + 1); // e.g. "05:35"
+    }
+    return '--:--';
 }

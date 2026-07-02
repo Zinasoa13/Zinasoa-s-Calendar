@@ -1,18 +1,67 @@
 {
   "name": "first_app",
   "version": "1.0.0",
-  "description": "",
+  "description": "My first Electron application",
   "main": "main.js",
-  "scripts": {
-    "start": "nodemon --exec electron ."
-  },
-  "keywords": [],
-  "author": "",
+  "author": "Zinasoa",
   "license": "ISC",
+
+  "scripts": {
+    "start": "nodemon --exec electron .",
+    "build": "electron-builder",
+    "dist": "electron-builder --publish never",
+    "publish": "electron-builder --publish always"
+  },
+
   "packageManager": "pnpm@10.17.1",
+
   "devDependencies": {
     "electron": "^42.5.1",
+    "electron-builder": "^26.15.3",
     "electron-reload": "2.0.0-alpha.1",
     "nodemon": "^3.1.14"
+  },
+
+  "dependencies": {
+    "electron-store": "^11.0.2",
+    "electron-updater": "^6.8.9"
+  },
+
+  "build": {
+    "appId": "com.sushibaka.firstapp",
+    "productName": "Pixel Widget",
+
+    "directories": {
+      "output": "dist"
+    },
+
+    "files": [
+      "**/*"
+    ],
+
+    "publish": [
+      {
+        "provider": "github",
+        "owner": "Zinasoa13",
+        "repo": "Zinasoa-s-Calendar"
+      }
+    ],
+
+    "win": {
+      "target": [
+        {
+          "target": "nsis",
+          "arch": [
+            "x64"
+          ]
+        }
+      ]
+    },
+
+    "nsis": {
+      "oneClick": false,
+      "allowToChangeInstallationDirectory": true,
+      "perMachine": false
+    }
   }
 }
