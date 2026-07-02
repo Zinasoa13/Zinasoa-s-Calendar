@@ -21,6 +21,7 @@ function createWindow() {
         webPreferences: {
             contextIsolation: true,
         },
+		icon: path.join(__dirname, "assets", "icon.ico"),
     });
 
     win.loadFile("index.html");
