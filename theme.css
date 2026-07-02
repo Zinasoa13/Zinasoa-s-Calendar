@@ -1,0 +1,105 @@
+/* ============================================
+   Cute Pastel Themes Variables
+   ============================================ */
+
+/* Cotton Pink (Default Theme) */
+.theme-pink {
+    --theme-accent: #ff7da1;
+    --widget-border: rgba(251, 207, 232, 0.45);
+    --widget-outer-border: #db2777;
+    --clock-border: rgba(251, 207, 232, 0.12);
+    --clock-label-color: #ca8afc;
+    --clock-time-color: #fef08a;
+    --clock-date-color: #67e8f9;
+    --divider-color: rgba(251, 207, 232, 0.15);
+    --nav-btn-border: rgba(165, 243, 252, 0.4);
+    --nav-btn-color: #67e8f9;
+    --nav-btn-shadow: rgba(165, 243, 252, 0.2);
+    --nav-btn-text-hover: #1e1133;
+    --weekday-color: #ca8afc;
+    --today-bg: rgba(255, 125, 161, 0.2);
+    --today-shadow: rgba(255, 125, 161, 0.5);
+    --today-inner-shadow: rgba(255, 125, 161, 0.3);
+    --meteo-header-color: #ca8afc;
+    --meteo-body-border: rgba(251, 207, 232, 0.08);
+    --meteo-icon-border: rgba(165, 243, 252, 0.3);
+    --meteo-desc-color: #67e8f9;
+    --meteo-detail-border: rgba(251, 207, 232, 0.08);
+    --theme-header-color: #ca8afc;
+    --theme-option-hover-border: rgba(251, 207, 232, 0.25);
+    --theme-option-active-bg: rgba(255, 125, 161, 0.12);
+    --theme-option-active-shadow: rgba(255, 125, 161, 0.35);
+    --navbar-border: rgba(251, 207, 232, 0.3);
+    --nav-btn-hover-bg: rgba(255, 125, 161, 0.06);
+    --menu-nav-btn-active-bg: rgba(255, 125, 161, 0.18);
+    --menu-nav-btn-active-shadow: rgba(255, 125, 161, 0.6);
+    --heart-filter: none;
+}
+
+/* Milky Lilac Theme */
+.theme-purple, .theme-lilac {
+    --theme-accent: #ca8afc;
+    --widget-border: rgba(233, 213, 255, 0.45);
+    --widget-outer-border: #9333ea;
+    --clock-border: rgba(233, 213, 255, 0.12);
+    --clock-label-color: #fbcfe8;
+    --clock-time-color: #86efac;
+    --clock-date-color: #ff7da1;
+    --divider-color: rgba(233, 213, 255, 0.15);
+    --nav-btn-border: rgba(255, 125, 161, 0.4);
+    --nav-btn-color: #ff7da1;
+    --nav-btn-shadow: rgba(255, 125, 161, 0.2);
+    --nav-btn-text-hover: #1e1133;
+    --weekday-color: #fbcfe8;
+    --today-bg: rgba(202, 138, 252, 0.2);
+    --today-shadow: rgba(202, 138, 252, 0.5);
+    --today-inner-shadow: rgba(202, 138, 252, 0.3);
+    --meteo-header-color: #fbcfe8;
+    --meteo-body-border: rgba(233, 213, 255, 0.08);
+    --meteo-icon-border: rgba(255, 125, 161, 0.3);
+    --meteo-desc-color: #ff7da1;
+    --meteo-detail-border: rgba(233, 213, 255, 0.08);
+    --theme-header-color: #fbcfe8;
+    --theme-option-hover-border: rgba(233, 213, 255, 0.25);
+    --theme-option-active-bg: rgba(202, 138, 252, 0.12);
+    --theme-option-active-shadow: rgba(202, 138, 252, 0.35);
+    --navbar-border: rgba(233, 213, 255, 0.3);
+    --nav-btn-hover-bg: rgba(202, 138, 252, 0.06);
+    --menu-nav-btn-active-bg: rgba(202, 138, 252, 0.18);
+    --menu-nav-btn-active-shadow: rgba(202, 138, 252, 0.6);
+    --heart-filter: hue-rotate(60deg) saturate(1.8);
+}
+
+/* Mint Melon Theme */
+.theme-melon {
+    --theme-accent: #8be8cb;
+    --widget-border: rgba(204, 251, 241, 0.45);
+    --widget-outer-border: #0f766e;
+    --clock-border: rgba(204, 251, 241, 0.12);
+    --clock-label-color: #ff7da1;
+    --clock-time-color: #ca8afc;
+    --clock-date-color: #fef08a;
+    --divider-color: rgba(204, 251, 241, 0.15);
+    --nav-btn-border: rgba(254, 240, 138, 0.4);
+    --nav-btn-color: #fef08a;
+    --nav-btn-shadow: rgba(254, 240, 138, 0.2);
+    --nav-btn-text-hover: #1e1133;
+    --weekday-color: #ff7da1;
+    --today-bg: rgba(139, 232, 203, 0.2);
+    --today-shadow: rgba(139, 232, 203, 0.5);
+    --today-inner-shadow: rgba(139, 232, 203, 0.3);
+    --meteo-header-color: #ff7da1;
+    --meteo-body-border: rgba(204, 251, 241, 0.08);
+    --meteo-icon-border: rgba(254, 240, 138, 0.3);
+    --meteo-desc-color: #fef08a;
+    --meteo-detail-border: rgba(204, 251, 241, 0.08);
+    --theme-header-color: #ff7da1;
+    --theme-option-hover-border: rgba(204, 251, 241, 0.25);
+    --theme-option-active-bg: rgba(139, 232, 203, 0.12);
+    --theme-option-active-shadow: rgba(139, 232, 203, 0.35);
+    --navbar-border: rgba(204, 251, 241, 0.3);
+    --nav-btn-hover-bg: rgba(139, 232, 203, 0.06);
+    --menu-nav-btn-active-bg: rgba(139, 232, 203, 0.18);
+    --menu-nav-btn-active-shadow: rgba(139, 232, 203, 0.6);
+    --heart-filter: hue-rotate(150deg) saturate(1.5);
+}

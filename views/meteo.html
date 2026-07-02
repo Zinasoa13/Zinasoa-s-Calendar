@@ -1,0 +1,27 @@
+<div class="meteo-container">
+    <div class="meteo-header-banner">WEATHER_STATUS</div>
+    <div id="weather-region" class="meteo-header-banner">LOADING...</div>
+    <div class="meteo-body">
+        <div class="meteo-icon-box">
+            <svg class="pixel-weather-svg" viewBox="0 0 16 16" xmlns="http://www.w3.org/2000/svg">
+                <path d="M2 11 h12 v-2 a2 2 0 0 0 -2 -2 a3 3 0 0 0 -5 -1 a2.5 2.5 0 0 0 -4 2 a2 2 0 0 0 -1 3 z" fill="#a5f3fc" stroke="#21152d" stroke-width="1.5" />
+                <circle cx="11" cy="5" r="3" fill="#fef08a" stroke="#21152d" stroke-width="1.5" />
+                <path d="M11 1 v1 M11 9 v1 M7 5 h1 M15 5 h1" stroke="#21152d" stroke-width="1.5" stroke-linecap="round" />
+            </svg>
+        </div>
+        <div class="meteo-temp-box">
+            <div id="weather-temp" class="meteo-temp">--°C</div>
+            <div id="weather-desc" class="meteo-desc">FETCHING...</div>
+        </div>
+    </div>
+    <div class="meteo-details">
+        <div class="meteo-detail-card">
+            <span class="detail-label">WIND</span>
+            <span id="weather-wind" class="detail-val">-- KPH</span>
+        </div>
+        <div class="meteo-detail-card">
+            <span class="detail-label">RAIN%</span>
+            <span id="weather-rain" class="detail-val">--%</span>
+        </div>
+    </div>
+</div>

@@ -1,0 +1,18 @@
+{
+  "name": "first_app",
+  "version": "1.0.0",
+  "description": "",
+  "main": "main.js",
+  "scripts": {
+    "start": "nodemon --exec electron ."
+  },
+  "keywords": [],
+  "author": "",
+  "license": "ISC",
+  "packageManager": "pnpm@10.17.1",
+  "devDependencies": {
+    "electron": "^42.5.1",
+    "electron-reload": "2.0.0-alpha.1",
+    "nodemon": "^3.1.14"
+  }
+}
